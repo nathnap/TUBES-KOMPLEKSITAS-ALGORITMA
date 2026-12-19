@@ -14,3 +14,18 @@ Link: https://www.kaggle.com/datasets/gregorut/videogamesales
 | 108082500027 | Muhammad Zidane | Analisis Selection Sort |
 | 108082530005 | Zefanya Pijar Manullang | Arsitektur dan ADR |
 | 108082500014 | Tirmidzy Arthesis Sulaeman | Validasi dataset dan grafik |
+
+## 3. Latar Belakang dan Tujuan
+## 4. Landasan Teori dan Analisis Kompleksitas
+   > 4.1 Selection Sort 
+   > 4.2 Quick Sort 
+## 5. Perancangan dan Implementasi Aplikasi
+## 6. Metodologi Pengujian
+## 7. Hasil Pengujian
+   > 7.1 Hasil Selection Sort
+   > 7.2 Hasil Quick Sort
+   > 7.3 Grafik Pengujian
+## 8. Analisis Perbandingan Teori dan Hasil Percobaan
+## 9. Mini ADR
+## 10. Kesimpulan
+## 11. Cara Menjalankan Aplikasi
