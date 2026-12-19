@@ -10,12 +10,31 @@ Link: https://www.kaggle.com/datasets/gregorut/videogamesales
 
 | NIM | Nama Lengkap | Kontribusi |
 |---|---|---|
-| 108082500010 | Nathania Okna Pariyanto | Analisis Quick Sort |
-| 108082500027 | Muhammad Zidane | Analisis Selection Sort |
-| 108082530005 | Zefanya Pijar Manullang | Arsitektur dan ADR |
-| 108082500014 | Tirmidzy Arthesis Sulaeman | Validasi dataset dan grafik |
+| 108082500010 | Nathania Okna Pariyanto | Analisis Quick Sort, Implementasi Quick Sort|
+| 108082500027 | Muhammad Zidane | Analisis Selection Sort, Implementasi Selection Sort |
+| 108082530005 | Zefanya Pijar Manullang | Grafik, UI HTML, dan ADR |
+| 108082500014 | Tirmidzy Arthesis Sulaeman | Validasi dataset, Melakukan Pengujian Algoritma, test case |
 
 ## 3. Latar Belakang dan Tujuan
+
+### Latar Belakang
+
+Video game merupakan salah satu produk hiburan digital yang memiliki banyak informasi, seperti judul game, platform, genre, tahun rilis, publisher, dan data penjualan. Informasi tersebut dapat digunakan untuk melihat perkembangan industri game, salah satunya berdasarkan tahun rilis dan tren penjualannya.
+
+Pada dataset Video Game Sales yang digunakan dalam tugas ini, terdapat banyak data game dengan tahun rilis yang berbeda. Agar data lebih mudah dibaca dan dianalisis, diperlukan proses pengurutan berdasarkan tahun rilis (`Year`). Dengan data yang sudah terurut, pengguna dapat melihat urutan game dari tahun paling lama hingga paling baru, maupun sebaliknya.
+
+Oleh karena itu, dibuat aplikasi **Video Game Sorter** yang menerapkan dua algoritma pengurutan, yaitu Selection Sort secara iteratif dan Quick Sort secara rekursif. Aplikasi ini memungkinkan pengguna memilih algoritma yang ingin digunakan untuk mengurutkan data game. Kedua algoritma tersebut kemudian diuji untuk mengetahui perbedaan jumlah operasi dan waktu eksekusinya pada berbagai ukuran serta kondisi data.
+
+### Tujuan
+
+Tujuan dari pembuatan aplikasi ini adalah:
+
+1. Menerapkan algoritma Selection Sort dan Quick Sort untuk mengurutkan data game berdasarkan tahun rilis (`Year`), dengan `Rank` sebagai penentu urutan apabila terdapat tahun rilis yang sama.
+2. Membuat aplikasi sederhana yang dapat menampilkan hasil pengurutan menggunakan kedua algoritma.
+3. Membandingkan performa Selection Sort dan Quick Sort berdasarkan jumlah perbandingan, pertukaran data, dan waktu eksekusi.
+4. Mengamati pengaruh ukuran dan kondisi input terhadap performa kedua algoritma.
+5. Membandingkan hasil percobaan dengan analisis kompleksitas secara teori.
+
 ## 4. Landasan Teori dan Analisis Kompleksitas
    > 4.1 Selection Sort
 **Pengertian dan Cara Kerja**
