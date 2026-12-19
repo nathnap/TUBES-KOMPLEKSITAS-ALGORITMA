@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Algorithm Benchmark - Video Game Sorter</title>
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #F1F5F9;
+            color: #172554;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .panel {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #E2E8F0;
+        }
+
+        button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #runButton {
+            background: #0F766E;
+            color: white;
+        }
+
+        #downloadButton {
+            background: #DBEAFE;
+            color: #1D4ED8;
+            margin-left: 8px;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #status {
+            margin-top: 18px;
+            padding: 12px;
+            background: #F0FDFA;
+            border-radius: 8px;
+            color: #0F766E;
+            font-size: 13px;
+        }
+
+        #status.error {
+            background: #FEF2F2;
+            color: #B91C1C;
+        }
+
+        .info {
+            color: #64748B;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            white-space: nowrap;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #E2E8F0;
+            text-align: left;
+        }
+
+        th {
+            background: #F1F5F9;
+        }
+
+        tbody tr:hover {
+            background: #F0FDFA;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+    <main class="container">
+
+        <h1>Algorithm Benchmark</h1>
+
+        <p class="info">
+            Performance comparison between
+            Selection Sort and Quick Sort.
+        </p>
+
+
+        <div class="panel">
+
+            <h2>Benchmark Configuration</h2>
+
+            <div class="info">
+
+                <p>Dataset: Video Game Sales</p>
+
+                <p>Input size: 100, 250, 400, 600, 800, 1000</p>
+
+                <p>Scenarios: Best, Average, Worst</p>
+
+                <p>Warm-up: 3 times</p>
+
+                <p>Measurement: 20 repetitions</p>
+
+                <p>Sorting key: Year, then Rank</p>
+
+            </div>
+
+
+            <button id="runButton">
+                Run Benchmark
+            </button>
+
+            <button id="downloadButton" disabled>
+                Download CSV
+            </button>
+
+
+            <div id="status">
+                Menunggu benchmark dijalankan.
+            </div>
+
+        </div>
+
+
+        <div class="panel">
+
+            <h2>Benchmark Results</h2>
+
+            <p class="info" id="resultCount">
+                Belum ada pengujian.
+            </p>
+
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Algorithm</th>
+                            <th>Scenario</th>
+                            <th>Input Size</th>
+                            <th>Average Time (ms)</th>
+                            <th>Comparisons</th>
+                            <th>Swaps</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="resultsBody">
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <script type="module">
+
+
+        // =====================================
+        // 1. IMPORT ALGORITMA
+        // =====================================
+
+        import {
+            selectionSort
+        } from "../javascript/Selectionsort/Selectionsort.js";
+
+
+        import {
+            quickSort
+        } from "../javascript/Quicksort/Quicksort.js";
+
+
+        // Import helper Selection Sort
+        import {
+
+            createBestCase,
+
+            createAverageCase,
+
+            createWorstCase
+
+        } from "../javascript/Selectionsort/benchmarkData.js";
+
+
+        // Import helper Quick Sort
+        import {
+
+            createBalancedPivotOrder
+
+        } from "../javascript/Quicksort/benchmarkData.js";
+
+
+        // =====================================
+        // 2. KONFIGURASI BENCHMARK
+        // =====================================
+
+        const SIZES = [
+            100, 250, 400, 600, 800, 1000
+        ];
+
+        const WARMUP_RUNS = 3;
+
+        const REPETITIONS = 20;
+
+
+        const EXPECTED_QUICK_BEST = {
+
+            100: 480,
+
+            250: 1503,
+
+            400: 2698,
+
+            600: 4387,
+
+            800: 6187,
+
+            1000: 7987
+
+        };
+
+
+        let games = [];
+
+        let benchmarkResults = [];
+
+
+        const runButton =
+            document.getElementById("runButton");
+
+        const downloadButton =
+            document.getElementById("downloadButton");
+
+        const status =
+            document.getElementById("status");
+
+        const resultsBody =
+            document.getElementById("resultsBody");
+
+        const resultCount =
+            document.getElementById("resultCount");
+
+
+        // =====================================
+        // 3. VALIDASI HASIL PENGURUTAN
+        // =====================================
+
+        function isSorted(data) {
+
+            for (let i = 1; i < data.length; i++) {
+
+                const previous = data[i - 1];
+
+                const current = data[i];
+
+
+                if (previous.Year > current.Year) {
+                    return false;
+                }
+
+
+                if (
+                    previous.Year === current.Year &&
+                    previous.Rank > current.Rank
+                ) {
+                    return false;
+                }
+
+            }
+
+            return true;
+
+        }
+
+
+        // =====================================
+        // 4. MEMERIKSA DATA TIDAK HILANG
+        // =====================================
+
+        function hasSameRecords(original, result) {
+
+            if (original.length !== result.length) {
+                return false;
+            }
+
+            const originalRanks = new Set(
+                original.map(game => game.Rank)
+            );
+
+            for (const game of result) {
+
+                if (!originalRanks.has(game.Rank)) {
+                    return false;
+                }
+
+            }
+
+            return true;
+
+        }
+
+
+        // =====================================
+        // 5. MENYIAPKAN TIGA SKENARIO
+        // =====================================
+
+        function prepareInputs(baseData, n) {
+
+
+            // Membuat baseline ascending
+            // Proses ini DI LUAR timer
+
+            const ascendingData = selectionSort(
+                baseData.slice(),
+                "asc"
+            ).sortedData;
+
+
+            // Membuat satu input random
+            // yang sama untuk kedua algoritma
+
+            const averageData = createAverageCase(
+                ascendingData,
+                2026 + n
+            );
+
+
+            // Selection Sort scenarios
+
+            const selectionCases = {
+
+                best: createBestCase(
+                    ascendingData
+                ),
+
+                average: averageData.slice(),
+
+                worst: createWorstCase(
+                    ascendingData
+                )
+
+            };
+
+
+            // Quick Sort scenarios
+
+            const quickCases = {
+
+                best: createBalancedPivotOrder(
+                    ascendingData
+                ),
+
+                average: averageData.slice(),
+
+                worst: ascendingData.slice()
+
+            };
+
+
+            return {
+
+                selection: selectionCases,
+
+                quick: quickCases
+
+            };
+
+        }
+
+
+        // =====================================
+        // 6. MENGUKUR WAKTU EKSEKUSI
+        // =====================================
+
+        function measureAlgorithm(
+            sortFunction,
+            inputData
+        ) {
+
+
+            // Membuat input untuk warm-up
+            // Tidak masuk timer
+
+            const warmupInputs = [];
+
+            for (
+                let i = 0;
+                i < WARMUP_RUNS;
+                i++
+            ) {
+
+                warmupInputs.push(
+                    inputData.slice()
+                );
+
+            }
+
+
+            // Melakukan warm-up
+
+            for (const input of warmupInputs) {
+
+                sortFunction(
+                    input,
+                    "asc"
+                );
+
+            }
+
+
+            // Membuat 20 salinan input
+            // sebelum timer dimulai
+
+            const measurementInputs = [];
+
+            for (
+                let i = 0;
+                i < REPETITIONS;
+                i++
+            ) {
+
+                measurementInputs.push(
+                    inputData.slice()
+                );
+
+            }
+
+
+            let totalTime = 0;
+
+            let previousStats = null;
+
+            let finalResult = null;
+
+
+            // Mengukur setiap eksekusi secara terpisah
+
+            for (const input of measurementInputs) {
+
+                const start = performance.now();
+
+                const result = sortFunction(
+                    input,
+                    "asc"
+                );
+
+                const end = performance.now();
+
+
+                totalTime += end - start;
+
+
+                // Memastikan metrik konsisten
+
+                const currentStats = {
+
+                    comparisons: result.comparisons,
+
+                    swaps: result.swaps
+
+                };
+
+
+                if (previousStats === null) {
+
+                    previousStats = currentStats;
+
+                } else {
+
+                    if (
+                        previousStats.comparisons !==
+                            currentStats.comparisons ||
+
+                        previousStats.swaps !==
+                            currentStats.swaps
+                    ) {
+
+                        throw new Error(
+                            "Hasil metrik tidak konsisten!"
+                        );
+
+                    }
+
+                }
+
+
+                finalResult = result;
+
+            }
+
+
+            // Validasi dilakukan setelah timer selesai
+
+            if (!isSorted(finalResult.sortedData)) {
+
+                throw new Error(
+                    "Hasil pengurutan tidak valid!"
+                );
+
+            }
+
+
+            if (
+                !hasSameRecords(
+                    inputData,
+                    finalResult.sortedData
+                )
+            ) {
+
+                throw new Error(
+                    "Ada record yang hilang atau berubah!"
+                );
+
+            }
+
+
+            return {
+
+                averageTime:
+                    totalTime / REPETITIONS,
+
+                comparisons:
+                    finalResult.comparisons,
+
+                swaps:
+                    finalResult.swaps
+
+            };
+
+        }
+
+
+        // =====================================
+        // 7. VALIDASI JUMLAH COMPARISONS
+        // =====================================
+
+        function validateMetrics(
+            algorithm,
+            scenario,
+            n,
+            result
+        ) {
+
+            const expectedSelection =
+                n * (n - 1) / 2;
+
+
+            // Selection Sort selalu n(n-1)/2
+            if (
+                algorithm === "Selection Sort" &&
+                result.comparisons !== expectedSelection
+            ) {
+
+                throw new Error(
+                    "Comparisons Selection Sort tidak sesuai teori!"
+                );
+
+            }
+
+
+            // Quick Sort worst ascending
+            if (
+                algorithm === "Quick Sort" &&
+                scenario === "worst" &&
+                result.comparisons !== expectedSelection
+            ) {
+
+                throw new Error(
+                    "Quick Sort worst case tidak sesuai!"
+                );
+
+            }
+
+
+            // Quick Sort best balanced
+            if (
+                algorithm === "Quick Sort" &&
+                scenario === "best" &&
+                result.comparisons !== EXPECTED_QUICK_BEST[n]
+            ) {
+
+                throw new Error(
+                    "Generator Quick Sort best case belum seimbang!"
+                );
+
+            }
+
+
+            // Selection best case tidak memiliki swap
+            if (
+                algorithm === "Selection Sort" &&
+                scenario === "best" &&
+                result.swaps !== 0
+            ) {
+
+                throw new Error(
+                    "Selection Sort best case seharusnya 0 swaps!"
+                );
+
+            }
+
+
+            // Selection worst case memiliki n-1 swaps
+            if (
+                algorithm === "Selection Sort" &&
+                scenario === "worst" &&
+                result.swaps !== n - 1
+            ) {
+
+                throw new Error(
+                    "Selection Sort worst case tidak menghasilkan n-1 swaps!"
+                );
+
+            }
+
+        }
+
+
+        // =====================================
+        // 8. MENAMPILKAN HASIL
+        // =====================================
+
+        function renderRow(result) {
+
+            const row = document.createElement("tr");
+
+
+            const values = [
+
+                result.algorithm,
+
+                result.scenario,
+
+                result.n,
+
+                result.averageTimeMs.toFixed(6),
+
+                result.comparisons,
+
+                result.swaps
+
+            ];
+
+
+            values.forEach(value => {
+
+                const cell =
+                    document.createElement("td");
+
+                cell.textContent = value;
+
+                row.appendChild(cell);
+
+            });
+
+
+            resultsBody.appendChild(row);
+
+        }
+
+
+        // =====================================
+        // 9. MENJALANKAN SATU PENGUJIAN
+        // =====================================
+
+        function runOneTest(
+            algorithmName,
+            sortFunction,
+            scenario,
+            n,
+            inputData
+        ) {
+
+            const result = measureAlgorithm(
+                sortFunction,
+                inputData
+            );
+
+
+            // Memvalidasi jumlah operasi
+
+            validateMetrics(
+                algorithmName,
+                scenario,
+                n,
+                result
+            );
+
+
+            const row = {
+
+                algorithm: algorithmName,
+
+                scenario: scenario,
+
+                n: n,
+
+                averageTimeMs: result.averageTime,
+
+                comparisons: result.comparisons,
+
+                swaps: result.swaps,
+
+                warmupRuns: WARMUP_RUNS,
+
+                repetitions: REPETITIONS
+
+            };
+
+
+            benchmarkResults.push(row);
+
+            renderRow(row);
+
+        }
+
+
+        // =====================================
+        // 10. BENCHMARK UTAMA
+        // =====================================
+
+        async function runBenchmark() {
+
+            try {
+
+                runButton.disabled = true;
+
+                downloadButton.disabled = true;
+
+                benchmarkResults = [];
+
+                resultsBody.innerHTML = "";
+
+
+                status.className = "";
+
+                status.textContent =
+                    "Memuat dataset Video Game Sales...";
+
+
+                // Membaca dataset
+
+                const response = await fetch(
+                    "../data/games_1000.json"
+                );
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "Dataset gagal dimuat!"
+                    );
+
+                }
+
+
+                games = await response.json();
+
+
+                if (games.length !== 1000) {
+
+                    throw new Error(
+                        "Dataset harus memiliki tepat 1000 record!"
+                    );
+
+                }
+
+
+                // Daftar algoritma
+
+                const algorithms = [
+
+                    {
+                        name: "Selection Sort",
+
+                        fn: selectionSort,
+
+                        key: "selection"
+
+                    },
+
+                    {
+                        name: "Quick Sort",
+
+                        fn: quickSort,
+
+                        key: "quick"
+
+                    }
+
+                ];
+
+
+                const scenarios = [
+                    "best",
+                    "average",
+                    "worst"
+                ];
+
+
+                // Menguji enam ukuran data
+
+                for (const n of SIZES) {
+
+
+                    status.textContent =
+                        "Menyiapkan input n = " + n;
+
+
+                    const baseData = games.slice(0, n);
+
+
+                    // Membentuk input sebelum timer
+
+                    const preparedCases = prepareInputs(
+                        baseData,
+                        n
+                    );
+
+
+                    // Menguji dua algoritma
+
+                    for (const algorithm of algorithms) {
+
+
+                        // Menguji tiga skenario
+
+                        for (const scenario of scenarios) {
+
+
+                            status.textContent =
+                                "Testing " +
+                                algorithm.name +
+                                " | " +
+                                scenario +
+                                " | n = " +
+                                n;
+
+
+                            const inputData =
+                                preparedCases[
+                                    algorithm.key
+                                ][scenario];
+
+
+                            runOneTest(
+
+                                algorithm.name,
+
+                                algorithm.fn,
+
+                                scenario,
+
+                                n,
+
+                                inputData
+
+                            );
+
+
+                            // Memberi kesempatan browser
+                            // memperbarui status
+
+                            await new Promise(
+                                resolve => setTimeout(resolve, 0)
+                            );
+
+                        }
+
+                    }
+
+                }
+
+
+                // Memastikan seluruh kombinasi tersedia
+
+                if (benchmarkResults.length !== 36) {
+
+                    throw new Error(
+                        "Jumlah pengujian bukan 36!"
+                    );
+
+                }
+
+
+                status.textContent =
+                    "BERHASIL! 36 kombinasi pengujian selesai.";
+
+
+                resultCount.textContent =
+                    "Total " +
+                    benchmarkResults.length +
+                    " hasil pengujian berhasil divalidasi.";
+
+
+                downloadButton.disabled = false;
+
+
+            } catch (error) {
+
+                status.className = "error";
+
+                status.textContent =
+                    "ERROR: " + error.message;
+
+                console.error(error);
+
+            } finally {
+
+                runButton.disabled = false;
+
+            }
+
+        }
+
+
+        // =====================================
+        // 11. EXPORT CSV
+        // =====================================
+
+        function downloadCSV() {
+
+
+            const headers = [
+
+                "Algorithm",
+
+                "Scenario",
+
+                "N",
+
+                "Average_Time_ms",
+
+                "Comparisons",
+
+                "Swaps",
+
+                "Warmup_Runs",
+
+                "Repetitions"
+
+            ];
+
+
+            const rows = benchmarkResults.map(
+                result => [
+
+                    result.algorithm,
+
+                    result.scenario,
+
+                    result.n,
+
+                    result.averageTimeMs.toFixed(6),
+
+                    result.comparisons,
+
+                    result.swaps,
+
+                    result.warmupRuns,
+
+                    result.repetitions
+
+                ]
+            );
+
+
+            const csvContent = [
+
+                headers.join(","),
+
+                ...rows.map(row => row.join(","))
+
+            ].join("\r\n");
+
+
+            const blob = new Blob(
+
+                [csvContent],
+
+                {
+                    type: "text/csv;charset=utf-8;"
+                }
+
+            );
+
+
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+
+            link.href = url;
+
+            link.download = "benchmark-results.csv";
+
+            link.click();
+
+
+            setTimeout(() => {
+
+                URL.revokeObjectURL(url);
+
+            }, 1000);
+
+        }
+
+
+        // =====================================
+        // 12. EVENT LISTENER
+        // =====================================
+
+        runButton.addEventListener(
+            "click",
+            runBenchmark
+        );
+
+
+        downloadButton.addEventListener(
+            "click",
+            downloadCSV
+        );
+
+
+    </script>
+
+</body>
+
+</html>
