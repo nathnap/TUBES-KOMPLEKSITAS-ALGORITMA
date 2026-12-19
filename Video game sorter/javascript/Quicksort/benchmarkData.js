@@ -1,29 +1,64 @@
+
+/*
+ * QUICK SORT BENCHMARK DATA
+ * Lomuto Partition - Last Element Pivot
+ */
+
+
 export function createBalancedPivotOrder(sortedData) {
 
-    const result = [];
-
-    function arrange(low, high) {
+    function buildOrder(low, high) {
 
         if (low > high) {
-            return;
+            return [];
         }
 
-        // Menentukan titik tengah
+        // Menentukan pivot median
         const middle = Math.floor(
             (low + high) / 2
         );
 
-        // Menyusun bagian kiri
-        arrange(low, middle - 1);
+        // Membentuk urutan bagian kiri
+        const leftOrder = buildOrder(
+            low,
+            middle - 1
+        );
 
-        // Menyusun bagian kanan
-        arrange(middle + 1, high);
+        // Membentuk urutan bagian kanan
+        const rightOrder = buildOrder(
+            middle + 1,
+            high
+        );
 
-        // Pivot diletakkan terakhir
-        result.push(sortedData[middle]);
+        /*
+         * Menyesuaikan urutan bagian kanan
+         * dengan mekanisme pertukaran pivot
+         * pada Lomuto Partition.
+         */
+
+        let rightInput = [];
+
+        if (rightOrder.length > 0) {
+
+            rightInput = [
+                rightOrder[rightOrder.length - 1],
+                ...rightOrder.slice(0, -1)
+            ];
+
+        }
+
+        // Pivot median ditempatkan terakhir
+        return [
+            ...leftOrder,
+            ...rightInput,
+            sortedData[middle]
+        ];
+
     }
 
-    arrange(0, sortedData.length - 1);
+    return buildOrder(
+        0,
+        sortedData.length - 1
+    );
 
-    return result;
 }
